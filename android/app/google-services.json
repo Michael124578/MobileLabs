@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "270282146432",
+    "project_id": "wanderly-1a2b3",
+    "storage_bucket": "wanderly-1a2b3.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:270282146432:android:a5b316a0d969e8c9f1dc65",
+        "android_client_info": {
+          "package_name": "com.example.lab_work"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA4XNSp_BF5KqhF01geCo5CoxOql2JqQeA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
