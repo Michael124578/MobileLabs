@@ -3,6 +3,8 @@ import 'package:dio/dio.dart';
 import 'package:lab_work/FlagImage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:lab_work/BucketListScreen.dart';
+import 'package:lab_work/ProfileScreen.dart';
+import 'package:lab_work/BuddiesScreen.dart';
 
 // List<Map<String, String>> games = [
 //   {'name': 'Apex Legends', 'category': 'Battle Royale'},
@@ -150,6 +152,17 @@ class _GamesListScreenState extends State<GamesListScreen> {
         title: Text('Explore Games'),
           actions: [
             IconButton(
+              icon: const Icon(Icons.groups),
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => const BuddiesScreen(),
+                  ),
+                );
+              },
+            ),
+            IconButton(
               icon: Icon(Icons.bookmark),
               onPressed: () {
                 Navigator.push(
@@ -161,6 +174,17 @@ class _GamesListScreenState extends State<GamesListScreen> {
                       favoriteNames.contains(destination.title))
                           .toList(),
                     ),
+                  ),
+                );
+              },
+            ),
+            IconButton(
+              icon: const Icon(Icons.person),
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => const ProfileScreen(),
                   ),
                 );
               },

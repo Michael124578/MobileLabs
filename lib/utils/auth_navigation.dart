@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:firebase_database/firebase_database.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:lab_work/SignUpScreen.dart';
 import 'package:lab_work/WelcomeScreen.dart';
+import 'package:lab_work/services/presence_service.dart';
 
 Future<void> openAfterAuth(BuildContext context) async {
   final user = FirebaseAuth.instance.currentUser;
@@ -10,15 +11,16 @@ Future<void> openAfterAuth(BuildContext context) async {
   if (user == null) return;
 
   try {
-    final snapshot = await FirebaseDatabase.instance
-        .ref('users/${user.uid}')
+    final doc = await FirebaseFirestore.instance
+        .collection('users')
+        .doc(user.uid)
         .get();
 
     if (!context.mounted) return;
 
-    if (snapshot.exists) {
-      final name =
-          snapshot.child('name').value?.toString() ?? 'Traveler';
+    if (doc.exists) {
+      PresenceService.start();
+      final name = doc.data()?['name']?.toString() ?? 'Gamer';
 
       Navigator.pushReplacement(
         context,

@@ -1,7 +1,8 @@
-
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:lab_work/WelcomeScreen.dart';
+import 'package:lab_work/services/presence_service.dart';
 
 class SignUpScreen extends StatefulWidget {
   const SignUpScreen({super.key});
@@ -32,42 +33,58 @@ class _SignUpScreenState extends State<SignUpScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('Create Your Profile'),
+        title: const Text('Create Your Profile'),
       ),
       body: Form(
         key: _formKey,
         child: Padding(
-          padding: EdgeInsets.all(16),
+          padding: const EdgeInsets.all(16),
           child: Column(
             children: [
               TextFormField(
                 controller: _nameController,
-                decoration: InputDecoration(labelText: 'Name'),
+                decoration: const InputDecoration(labelText: 'Name'),
                 validator: Validators.validateName,
               ),
-              SizedBox(height: 16),
+              const SizedBox(height: 16),
               TextFormField(
                 controller: _emailController,
                 readOnly: true,
-                decoration: InputDecoration(labelText: 'Email'),
+                decoration: const InputDecoration(labelText: 'Email'),
                 validator: Validators.validateEmail,
               ),
-              SizedBox(height: 16),
+              const SizedBox(height: 16),
               TextFormField(
                 controller: _phoneController,
-                decoration: InputDecoration(labelText: 'Phone Number'),
+                decoration: const InputDecoration(labelText: 'Phone Number'),
                 validator: Validators.validatePhone,
               ),
-              SizedBox(height: 16),
+              const SizedBox(height: 16),
               TextFormField(
                 controller: _gameStyleController,
-                decoration: InputDecoration(labelText: 'Game Style'),
+                decoration: const InputDecoration(labelText: 'Game Style'),
                 validator: Validators.validateGameStyle,
               ),
-              SizedBox(height: 16),
+              const SizedBox(height: 16),
               ElevatedButton(
                 onPressed: () {
                   if (_formKey.currentState!.validate()) {
+                    final id = FirebaseAuth.instance.currentUser!.uid;
+
+                    FirebaseFirestore.instance
+                        .collection('users')
+                        .doc(id)
+                        .set({
+                      'userId': id,
+                      'name': _nameController.text.trim(),
+                      'email': _emailController.text.trim(),
+                      'phone': _phoneController.text.trim(),
+                      'gameStyle': _gameStyleController.text.trim(),
+                      'createdAt': FieldValue.serverTimestamp(),
+                    }).catchError((error) {
+                      debugPrint('Failed to save user profile: $error');
+                    });
+
                     Navigator.push(
                       context,
                       MaterialPageRoute(
@@ -75,9 +92,11 @@ class _SignUpScreenState extends State<SignUpScreen> {
                             WelcomeScreen(name: _nameController.text),
                       ),
                     );
+
+                    PresenceService.start();
                   }
                 },
-                child: Text("Continue"),
+                child: const Text("Continue"),
               ),
             ],
           ),
