@@ -48,7 +48,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           IconButton(
             icon: const Icon(Icons.logout),
             onPressed: () async {
-              await PresenceService.setOffline();
+              await PresenceService.stop();
               await FirebaseAuth.instance.signOut();
               if (!context.mounted) return;
               Navigator.popUntil(context, (route) => route.isFirst);

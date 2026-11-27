@@ -37,7 +37,7 @@ class BuddiesScreen extends StatelessWidget {
           itemCount: docs.length,
           itemBuilder: (context, index) {
             final doc = docs[index];
-            final data = doc.data();
+            final data = doc.data() as Map<String, dynamic>;
             return _BuddyRow(
               docId: doc.id,
               name: data['name']?.toString() ?? 'Unknown',
