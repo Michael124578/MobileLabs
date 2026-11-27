@@ -3,6 +3,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:lab_work/data/last_seen.dart';
+import 'package:lab_work/ChatScreen.dart';
 
 class BuddiesScreen extends StatelessWidget {
   const BuddiesScreen({super.key});
@@ -16,37 +17,37 @@ class BuddiesScreen extends StatelessWidget {
         title: const Text('Buddies'),
       ),
       body: StreamBuilder<QuerySnapshot>(
-      stream: FirebaseFirestore.instance
-          .collection('users')
-          .orderBy('name')
-          .snapshots(),
-      builder: (context, snapshot) {
-        if (snapshot.connectionState == ConnectionState.waiting) {
-          return const Center(child: CircularProgressIndicator());
-        }
-        if (snapshot.hasError) {
-          return Center(child: Text('Error: ${snapshot.error}'));
-        }
+        stream: FirebaseFirestore.instance
+            .collection('users')
+            .orderBy('name')
+            .snapshots(),
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          if (snapshot.hasError) {
+            return Center(child: Text('Error: ${snapshot.error}'));
+          }
 
-        final docs = snapshot.data?.docs ?? [];
-        if (docs.isEmpty) {
-          return const Center(child: Text('No gamers yet'));
-        }
+          final docs = snapshot.data?.docs ?? [];
+          if (docs.isEmpty) {
+            return const Center(child: Text('No gamers yet'));
+          }
 
-        return ListView.builder(
-          itemCount: docs.length,
-          itemBuilder: (context, index) {
-            final doc = docs[index];
-            final data = doc.data() as Map<String, dynamic>;
-            return _BuddyRow(
-              docId: doc.id,
-              name: data['name']?.toString() ?? 'Unknown',
-              gameStyle: data['gameStyle']?.toString() ?? '',
-              isMe: doc.id == currentUid,
-            );
-          },
-        );
-      },
+          return ListView.builder(
+            itemCount: docs.length,
+            itemBuilder: (context, index) {
+              final doc = docs[index];
+              final data = doc.data() as Map<String, dynamic>;
+              return _BuddyRow(
+                docId: doc.id,
+                name: data['name']?.toString() ?? 'Unknown',
+                gameStyle: data['gameStyle']?.toString() ?? '',
+                isMe: doc.id == currentUid,
+              );
+            },
+          );
+        },
       ),
     );
   }
@@ -92,6 +93,19 @@ class _BuddyRow extends StatelessWidget {
           ),
           title: Text(isMe ? '$name (you)' : name),
           subtitle: Text('$gameStyle • $statusLabel'),
+          onTap: isMe
+              ? null
+              : () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => ChatScreen(
+                  peerId: docId,
+                  peerName: name,
+                ),
+              ),
+            );
+          },
         );
       },
     );
