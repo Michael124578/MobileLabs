@@ -129,53 +129,47 @@ class _GamesListScreenState extends State<GamesListScreen> {
 
     _dialogOpen = true;
     final random = Random();
-    Destination picked = games[random.nextInt(games.length)];
+    final picked = games[random.nextInt(games.length)];
 
     await showDialog<void>(
       context: context,
       builder: (dialogContext) {
-        return StatefulBuilder(
-          builder: (context, setDialogState) {
-            return AlertDialog(
-              title: const Text('Random Game Pick'),
-              content: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  FlagImage(url: picked.thumbnail, width: 140),
-                  const SizedBox(height: 12),
-                  Text(
-                    picked.title,
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ],
+        return AlertDialog(
+          title: const Text('Random Game Pick'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              FlagImage(url: picked.thumbnail, width: 140),
+              const SizedBox(height: 12),
+              Text(
+                picked.title,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
-              actions: [
-                TextButton(
-                  onPressed: () {
-                    setDialogState(() {
-                      picked = games[random.nextInt(games.length)];
-                    });
-                  },
-                  child: const Text('Shake again'),
-                ),
-                ElevatedButton(
-                  onPressed: () async {
-                    if (!favoriteNames.contains(picked.title)) {
-                      await _toggleFavorite(picked.title);
-                    }
-                    if (dialogContext.mounted) {
-                      Navigator.of(dialogContext).pop();
-                    }
-                  },
-                  child: const Text('Save to Bucket List'),
-                ),
-              ],
-            );
-          },
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.of(dialogContext).pop();
+              },
+              child: const Text('Shake again'),
+            ),
+            ElevatedButton(
+              onPressed: () async {
+                if (!favoriteNames.contains(picked.title)) {
+                  await _toggleFavorite(picked.title);
+                }
+                if (dialogContext.mounted) {
+                  Navigator.of(dialogContext).pop();
+                }
+              },
+              child: const Text('Save to Bucket List'),
+            ),
+          ],
         );
       },
     );
