@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:lab_work/StartScreen.dart';
 import 'package:lab_work/services/presence_service.dart';
+import 'package:lab_work/state/theme_controller.dart';
 
 class WanderlyApp extends StatefulWidget {
   const WanderlyApp({super.key});
@@ -10,8 +12,6 @@ class WanderlyApp extends StatefulWidget {
 }
 
 class _WanderlyAppState extends State<WanderlyApp> with WidgetsBindingObserver {
-  ThemeMode _themeMode = ThemeMode.light;
-
   @override
   void initState() {
     super.initState();
@@ -22,13 +22,6 @@ class _WanderlyAppState extends State<WanderlyApp> with WidgetsBindingObserver {
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
-  }
-
-  void _toggleTheme() {
-    setState(() {
-      _themeMode =
-      _themeMode == ThemeMode.light ? ThemeMode.dark : ThemeMode.light;
-    });
   }
 
   @override
@@ -54,8 +47,8 @@ class _WanderlyAppState extends State<WanderlyApp> with WidgetsBindingObserver {
           brightness: Brightness.dark,
         ),
       ),
-      themeMode: _themeMode,
-      home: StartScreen(onToggleTheme: _toggleTheme),
+      themeMode: context.watch<ThemeController>().mode,
+      home: const StartScreen(),
     );
   }
 }

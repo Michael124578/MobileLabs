@@ -2,14 +2,15 @@ import 'dart:async';
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:dio/dio.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:sensors_plus/sensors_plus.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:lab_work/FlagImage.dart';
 import 'package:lab_work/BucketListScreen.dart';
 import 'package:lab_work/ProfileScreen.dart';
 import 'package:lab_work/BuddiesScreen.dart';
 import 'package:lab_work/calibration_store.dart';
 import 'package:lab_work/GameSpotsScreen.dart';
+import 'package:lab_work/state/favorites_cubit.dart';
 
 class Destination {
   final String title;
@@ -76,10 +77,6 @@ class GamesListScreen extends StatefulWidget {
 
 class _GamesListScreenState extends State<GamesListScreen> {
   List<Destination> games = [];
-  Set<String> favoriteNames = {};
-
-  final SharedPreferencesAsync _prefs = SharedPreferencesAsync();
-  static const _favKey = 'favorite_destinations';
 
   StreamSubscription<AccelerometerEvent>? _shakeSub;
   List<double> _offsets = [0.0, 0.0, 0.0];
@@ -90,7 +87,6 @@ class _GamesListScreenState extends State<GamesListScreen> {
   @override
   void initState() {
     super.initState();
-    _loadFavorites();
     fetchDestinations();
     _initShakeDetection();
   }
@@ -130,6 +126,7 @@ class _GamesListScreenState extends State<GamesListScreen> {
     _dialogOpen = true;
     final random = Random();
     final picked = games[random.nextInt(games.length)];
+    final favorites = context.read<FavoritesCubit>();
 
     await showDialog<void>(
       context: context,
@@ -159,13 +156,11 @@ class _GamesListScreenState extends State<GamesListScreen> {
               child: const Text('Shake again'),
             ),
             ElevatedButton(
-              onPressed: () async {
-                if (!favoriteNames.contains(picked.title)) {
-                  await _toggleFavorite(picked.title);
+              onPressed: () {
+                if (!favorites.state.contains(picked.title)) {
+                  favorites.toggle(picked.title);
                 }
-                if (dialogContext.mounted) {
-                  Navigator.of(dialogContext).pop();
-                }
+                Navigator.of(dialogContext).pop();
               },
               child: const Text('Save to Bucket List'),
             ),
@@ -181,16 +176,6 @@ class _GamesListScreenState extends State<GamesListScreen> {
   void dispose() {
     _shakeSub?.cancel();
     super.dispose();
-  }
-
-  Future<void> _loadFavorites() async {
-    final savedFavorites = await _prefs.getStringList(_favKey);
-
-    if (!mounted) return;
-
-    setState(() {
-      favoriteNames = (savedFavorites ?? []).toSet();
-    });
   }
 
   Future<void> fetchDestinations() async {
@@ -212,21 +197,6 @@ class _GamesListScreenState extends State<GamesListScreen> {
     } catch (error) {
       print(error);
     }
-  }
-
-  Future<void> _toggleFavorite(String name) async {
-    setState(() {
-      if (favoriteNames.contains(name)) {
-        favoriteNames.remove(name);
-      } else {
-        favoriteNames.add(name);
-      }
-    });
-
-    await _prefs.setStringList(
-      _favKey,
-      favoriteNames.toList(),
-    );
   }
 
   @override
@@ -260,13 +230,14 @@ class _GamesListScreenState extends State<GamesListScreen> {
           IconButton(
             icon: const Icon(Icons.bookmark),
             onPressed: () {
+              final saved = context.read<FavoritesCubit>().state;
               Navigator.push(
                 context,
                 MaterialPageRoute(
                   builder: (context) => BucketListScreen(
                     savedDestinations: games
                         .where((destination) =>
-                        favoriteNames.contains(destination.title))
+                        saved.contains(destination.title))
                         .toList(),
                   ),
                 ),
@@ -293,30 +264,32 @@ class _GamesListScreenState extends State<GamesListScreen> {
       ),
       body: games.isEmpty
           ? const Center(child: CircularProgressIndicator())
-          : ListView.separated(
-        itemCount: games.length,
-        itemBuilder: (context, index) {
-          final destination = games[index];
-          final isFavorite = favoriteNames.contains(destination.title);
+          : BlocBuilder<FavoritesCubit, Set<String>>(
+        builder: (context, favoriteNames) => ListView.separated(
+          itemCount: games.length,
+          itemBuilder: (context, index) {
+            final destination = games[index];
+            final isFavorite = favoriteNames.contains(destination.title);
 
-          return ListTile(
-            leading: FlagImage(url: destination.thumbnail),
-            title: Text(destination.title),
-            subtitle: Text(destination.genre),
-            trailing: IconButton(
-              icon: Icon(
-                isFavorite ? Icons.favorite : Icons.favorite_border,
-                color: isFavorite ? Colors.red : Colors.grey,
+            return ListTile(
+              leading: FlagImage(url: destination.thumbnail),
+              title: Text(destination.title),
+              subtitle: Text(destination.genre),
+              trailing: IconButton(
+                icon: Icon(
+                  isFavorite ? Icons.favorite : Icons.favorite_border,
+                  color: isFavorite ? Colors.red : Colors.grey,
+                ),
+                onPressed: () {
+                  context.read<FavoritesCubit>().toggle(destination.title);
+                },
               ),
-              onPressed: () {
-                _toggleFavorite(destination.title);
-              },
-            ),
-          );
-        },
-        separatorBuilder: (context, index) {
-          return const Divider();
-        },
+            );
+          },
+          separatorBuilder: (context, index) {
+            return const Divider();
+          },
+        ),
       ),
     );
   }

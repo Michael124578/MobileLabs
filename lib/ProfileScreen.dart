@@ -4,6 +4,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:lab_work/services/presence_service.dart';
 import 'package:lab_work/SensorLabScreen.dart';
+import 'package:lab_work/widgets/dark_mode_tile.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -65,24 +66,31 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ),
         ],
       ),
-      body: !loaded
-          ? const Center(child: CircularProgressIndicator())
-          : profile == null
-          ? const Center(child: Text('No profile yet'))
-          : Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('Name: ${profile!['name'] ?? ''}'),
-            const SizedBox(height: 8),
-            Text('Email: ${profile!['email'] ?? ''}'),
-            const SizedBox(height: 8),
-            Text('Phone: ${profile!['phone'] ?? ''}'),
-            const SizedBox(height: 8),
-            Text('Game Style: ${profile!['gameStyle'] ?? ''}'),
-          ],
-        ),
+      body: Column(
+        children: [
+          const DarkModeTile(),
+          Expanded(
+            child: !loaded
+                ? const Center(child: CircularProgressIndicator())
+                : profile == null
+                ? const Center(child: Text('No profile yet'))
+                : Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('Name: ${profile!['name'] ?? ''}'),
+                  const SizedBox(height: 8),
+                  Text('Email: ${profile!['email'] ?? ''}'),
+                  const SizedBox(height: 8),
+                  Text('Phone: ${profile!['phone'] ?? ''}'),
+                  const SizedBox(height: 8),
+                  Text('Game Style: ${profile!['gameStyle'] ?? ''}'),
+                ],
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

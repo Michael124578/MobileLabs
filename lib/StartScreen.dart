@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:provider/provider.dart';
 import 'package:lab_work/screens/auth_screen.dart';
+import 'package:lab_work/state/theme_controller.dart';
 import 'package:lab_work/utils/auth_navigation.dart';
 
 class StartScreen extends StatefulWidget {
-  final VoidCallback onToggleTheme;
-
-  const StartScreen({super.key, required this.onToggleTheme});
+  const StartScreen({super.key});
 
   @override
   State<StartScreen> createState() => _StartScreenState();
@@ -118,7 +118,7 @@ class _StartScreenState extends State<StartScreen>
                 ),
 
                 TextButton(
-                  onPressed: widget.onToggleTheme,
+                  onPressed: () => context.read<ThemeController>().toggle(),
                   child: const Text('Toggle Theme'),
                 ),
               ],
